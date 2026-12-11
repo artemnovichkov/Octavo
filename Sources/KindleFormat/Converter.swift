@@ -26,13 +26,18 @@ public enum Converter {
     }
 
     /// Converts and writes the result next to the requested destination.
+    ///
+    /// - Parameter asin: written to EXTH 113/504. Pass the calibre book uuid: without an ASIN
+    ///   the Kindle has nothing to key the book's cover thumbnail on.
     @discardableResult
     public static func convert(
         _ source: URL,
         to destination: URL,
-        target: ConversionTarget = .default
+        target: ConversionTarget = .default,
+        asin: String? = nil
     ) throws -> URL {
-        let document = try read(source)
+        var document = try read(source)
+        if let asin, !asin.isEmpty { document.metadata.asin = asin }
         try write(document, to: destination, target: target)
         return destination
     }

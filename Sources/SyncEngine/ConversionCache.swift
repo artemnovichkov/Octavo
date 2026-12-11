@@ -12,6 +12,11 @@ public struct ConversionCache: Sendable {
         directory: URL.cachesDirectory.appending(path: "Octavo/converted")
     )
 
+    /// Bumped whenever a writer changes what it puts in the file. The key otherwise tracks
+    /// the source alone, so without this a re-sync would keep sending output the old code built.
+    /// 2: EXTH 113/504 carry the book uuid as the ASIN.
+    static let writerVersion = 2
+
     public init(directory: URL) {
         self.directory = directory
     }
@@ -21,7 +26,7 @@ public struct ConversionCache: Sendable {
     /// for the other one valid rather than orphaning the whole cache.
     public func cachedURL(for book: Book, source: BookFormat, target: ConversionTarget) -> URL {
         let stamp = Int(book.lastModified.timeIntervalSince1970)
-        let key = "\(book.uuid)-\(source.format.lowercased())-\(source.size)-\(stamp)"
+        let key = "\(book.uuid)-\(source.format.lowercased())-\(source.size)-\(stamp)-v\(Self.writerVersion)"
         return directory.appending(path: "\(key).\(target.fileExtension)")
     }
 
@@ -37,7 +42,9 @@ public struct ConversionCache: Sendable {
             return destination
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return try Converter.convert(book.url(of: source, in: library), to: destination, target: target)
+        return try Converter.convert(
+            book.url(of: source, in: library), to: destination, target: target, asin: book.uuid
+        )
     }
 
     /// Drops cached files that no current book claims.

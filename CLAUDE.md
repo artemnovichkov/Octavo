@@ -227,11 +227,15 @@ These cost debugging time; do not rediscover them.
   library folder. `settingACoverLeavesLastModifiedAlone` is the test holding that line.
   `AppModel.rescanCovers` (Library ▸ Find Missing Covers) is the bulk path — only books with no
   cover, parsing off the main actor, one cover in memory at a time.
-- **The conversion cache is keyed on the source file only** — uuid, size, mtime. Changing the
-  converter itself invalidates nothing, so a re-sync silently reuses output built by the old code.
-  `rm -rf ~/Library/Caches/Octavo/converted` after touching a writer, or you will test the last
-  build. The same goes for the manifest: an unchanged library file is never re-sent, so forcing a
-  re-send means deleting the file off the device first.
+- **The conversion cache is keyed on the source file** — uuid, size, mtime — plus
+  `ConversionCache.writerVersion`. Changing the converter invalidates nothing unless that number is
+  bumped, so a re-sync silently reuses output built by the old code. Bump it when a change must
+  reach users; while iterating, `rm -rf ~/Library/Caches/Octavo/converted` after touching a writer,
+  or you will test the last build. The same goes for the manifest: an unchanged library file is
+  never re-sent, so forcing a re-send means deleting the file off the device first.
+- **EXTH 113/504 carry the calibre book uuid as the ASIN**, as calibre's own output does. The Kindle
+  keys a sideloaded book on ASIN + cdetype (calibre names the `system/thumbnails` cover after the
+  pair); without an ASIN, issue #4 reported no cover and "doc" in place of page numbers.
 - **The NCX index stores entries breadth-first by depth, names them in hex, and gives a parent a
   length spanning its whole subtree** — not reading order, not decimal, not up to its first child.
   All three came off calibre's files; `NCXStructureTests` holds ours and theirs to the same rules.
