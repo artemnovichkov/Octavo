@@ -44,6 +44,7 @@ public enum MOBIReader {
         case isbn = 104
         case subject = 105
         case publishingDate = 106
+        case asin = 113
         case coverOffset = 201
         case thumbOffset = 202
         case updatedTitle = 503
@@ -117,6 +118,8 @@ public enum MOBIReader {
                 metadata.isbn = text()
             case .subject:
                 if let value = text(), !value.isEmpty { metadata.tags.append(value) }
+            case .asin:
+                if let value = text(), !value.isEmpty { metadata.asin = value }
             case .publishingDate:
                 metadata.published = text().flatMap(OPFParser.parseDate)
             case .coverOffset:

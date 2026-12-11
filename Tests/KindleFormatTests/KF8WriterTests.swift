@@ -325,4 +325,32 @@ extension KF8WriterTests {
             #expect(record.count == file.textRecordSize)
         }
     }
+
+    /// Issue #4: books arrived on the Kindle with no cover and counted as documents rather than
+    /// books. The Kindle keys a sideloaded book on EXTH 113 plus its cdetype, and calibre's copies
+    /// of the same file carry the book uuid there; ours carried nothing. Both writers share the
+    /// EXTH builder, so both are held to it.
+    @Test func writesTheBookUUIDAsTheASIN() throws {
+        let uuid = "3f1c2a9e-5b7d-4e21-9c0a-8d6f4b2e1a77"
+        var document = BookDocument(metadata: EbookMetadata(title: "Обложка"))
+        document.metadata.asin = uuid
+        document.resources = [Data([0xFF, 0xD8, 0xFF, 0xE0] + [UInt8](repeating: 0x41, count: 512))]
+        document.coverResourceIndex = 0
+        document.sections = [BookDocument.Section(
+            path: "text.xhtml",
+            xhtml: "<html><body><img src=\"cover.jpg\"/><p>Текст</p></body></html>",
+            resources: ["cover.jpg": 0]
+        )]
+
+        for (name, data) in [("AZW3", KF8Writer.write(document)), ("MOBI", MOBIWriter.write(document))] {
+            let parsed = try MOBIReader.metadata(of: data, fallbackTitle: "fallback")
+            #expect(parsed.asin == uuid, "\(name): нет ASIN в EXTH 113")
+            #expect(parsed.cover == document.resources[0], "\(name): обложка не по EXTH 201")
+        }
+
+        // No ASIN in, none out: an empty 113 would be worse than a missing one.
+        document.metadata.asin = nil
+        let bare = try MOBIReader.metadata(of: KF8Writer.write(document), fallbackTitle: "fallback")
+        #expect(bare.asin == nil)
+    }
 }

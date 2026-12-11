@@ -13,6 +13,11 @@ public struct EbookMetadata: Sendable {
     public var series: String?
     public var seriesIndex: Double?
     public var cover: Data?
+    /// What EXTH 113 and 504 carry. The Kindle keys a sideloaded book on this plus its
+    /// cdetype — the cover thumbnail in `system/thumbnails` is named after it — so a book
+    /// without one has nothing for a cover to hang on. calibre writes the book's uuid here,
+    /// and so does Octavo.
+    public var asin: String?
 
     public init(title: String) {
         self.title = title

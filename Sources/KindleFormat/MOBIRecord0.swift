@@ -153,7 +153,9 @@ enum MOBIRecord0 {
             add(106, formatter.string(from: published))
         }
         add(108, "Octavo")
+        add(113, metadata.asin)
         add(501, "EBOK")
+        add(504, metadata.asin)
         add(503, metadata.title)
         add(524, metadata.language)
 
@@ -161,6 +163,7 @@ enum MOBIRecord0 {
         if let coverIndex {
             addUInt(201, UInt32(coverIndex))
             addUInt(202, UInt32(coverIndex))
+            addUInt(203, 0)  // "has fake cover": no. calibre always pairs it with 201.
         }
 
         entries.append(contentsOf: extra)
